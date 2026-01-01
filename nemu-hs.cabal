@@ -1,0 +1,51 @@
+cabal-version:      3.0
+name:               nemu-hs
+
+-- The package version.
+-- See the Haskell package versioning policy (PVP) for standards
+-- guiding when and how versions should be incremented.
+-- https://pvp.haskell.org
+-- PVP summary:     +-+------- breaking API changes
+--                  | | +----- non-breaking API additions
+--                  | | | +--- code changes with no API change
+version:            0.1.0.0
+
+synopsis: A nes emulator
+
+license:            GPL-3.0-only
+license-file:       LICENSE
+author:             Emanuel Särnhammar
+maintainer:         emanuel@quaqqer.com
+
+category:           Emuation
+build-type:         Simple
+
+common warnings
+    ghc-options: -Wall
+
+library
+    import:           warnings
+    exposed-modules:  Nemu.Cpu
+    default-extensions: DuplicateRecordFields, OverloadedRecordDot, NoFieldSelectors
+    build-depends:    base ^>=4.21.0.0, transformers >=0.6.1.2
+    hs-source-dirs:   src
+    default-language: GHC2024
+
+executable nemu-hs
+    import:           warnings
+    main-is:          Main.hs
+    build-depends:
+        base ^>=4.21.0.0,
+        nemu-hs
+    hs-source-dirs:   app
+    default-language: GHC2024
+
+test-suite nemu-hs-test
+    import:           warnings
+    default-language: GHC2024
+    type:             exitcode-stdio-1.0
+    hs-source-dirs:   test
+    main-is:          Main.hs
+    build-depends:
+        base ^>=4.21.0.0,
+        nemu-hs
