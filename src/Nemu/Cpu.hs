@@ -452,11 +452,25 @@ cpuReadAddrMode addrMode pcAdd = do
         then return (CpuAddrMemPC b)
         else return (CpuAddrMem b)
 
-cpuUpdateNegative :: (CpuMemory m) => Word8 -> Cpu m ()
-cpuUpdateNegative v = undefined
+updateNegative :: (CpuMemory m) => Word8 -> Cpu m ()
+updateNegative v = undefined
 
-cpuUpdateZero :: (CpuMemory m) => Word8 -> Cpu m ()
-cpuUpdateZero v = undefined
+updateZero :: (CpuMemory m) => Word8 -> Cpu m ()
+updateZero v = undefined
+
+genericBranch :: (CpuMemory m) => Bool -> CpuAddr -> Cpu m Int
+genericBranch condition (CpuAddrRel jmp) = do
+  if condition
+    then do
+      relativeJump jmp
+      return 1
+    else do
+      return 0
+genericBranch _ _ = undefined
+
+relativeJump :: (CpuMemory m) => Int8 -> Cpu m Int
+
+relativeJump
 
 opAdc :: (CpuMemory m) => Op m
 opAdc addr _ = do
@@ -468,8 +482,8 @@ opAdc addr _ = do
   let res8 :: Word8 = fromIntegral res
 
   setA res8
-  cpuUpdateNegative res8
-  cpuUpdateZero res8
+  updateNegative res8
+  updateZero res8
   setOverflow (Bits.complement (lhs .^. rhs) .&. (lhs .^. rhs) .&. 0x80 /= 0)
   setCarry (res > 0xFF)
 
@@ -480,14 +494,18 @@ opAnd addr _ = do
   a <- getA
   readValue <- cpuRead addr
   let newA = a .&. readValue
-  cpuUpdateZero newA
-  cpuUpdateNegative newA
+  updateZero newA
+  updateNegative newA
   return 0
 
 opAsl :: (CpuMemory m) => Op m
 opAsl addr addPc = do
-  -- TODO
-  v <- get
+  v <- cpuRead addr
+  let newV = v `shiftL` 1
+  setCarry (v .&. 0x80 /= 0)
+  updateZero newV
+  updateNegative newV
+  return 0
 
 opBcc :: (CpuMemory m) => Op m
 opBcc addr addPc = undefined
